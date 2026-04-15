@@ -106,6 +106,15 @@ class VPCStack(Stack):
             direction=ec2.TrafficDirection.EGRESS
         )
 
+        if stage == "shared":
+            custom_nacl.add_entry("AllowHTTPOutbound",
+                cidr=ec2.AclCidr.any_ipv4(),
+                rule_number=121,
+                traffic=ec2.AclTraffic.tcp_port(80),
+                rule_action=ec2.Action.ALLOW,
+                direction=ec2.TrafficDirection.EGRESS
+            )
+
         # Allow outbound ephemeral for return traffic
         custom_nacl.add_entry("AllowEphemeralOutbound",
             cidr=ec2.AclCidr.any_ipv4(),
@@ -157,6 +166,15 @@ class VPCStack(Stack):
             rule_action=ec2.Action.ALLOW,
             direction=ec2.TrafficDirection.EGRESS
         )
+
+        if stage == "shared":
+            public_nacl.add_entry("AllowHTTPOutbound",
+                rule_number=104,
+                cidr=ec2.AclCidr.any_ipv4(),
+                traffic=ec2.AclTraffic.tcp_port(80),
+                rule_action=ec2.Action.ALLOW,
+                direction=ec2.TrafficDirection.EGRESS
+            )
 
         CfnOutput(self, "VpcId", value=self.vpc.vpc_id)
         for subnet in self.vpc.public_subnets:
