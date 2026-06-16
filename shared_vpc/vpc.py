@@ -37,7 +37,7 @@ class VPCStack(Stack):
                     cidr_mask=20
                 ),
             ]
-        else:
+        elif stage == "shared":
             cidr = "10.1.0.0/16"
             subnet_configuration = [
                 ec2.SubnetConfiguration(
@@ -56,6 +56,22 @@ class VPCStack(Stack):
                     cidr_mask=20
                 ),
             ]
+        elif stage == "newdev":
+            cidr = "10.2.0.0/16"
+            subnet_configuration = [
+                ec2.SubnetConfiguration(
+                    name="Public",
+                    subnet_type=ec2.SubnetType.PUBLIC,
+                    cidr_mask=20
+                ),
+                ec2.SubnetConfiguration(
+                    name="PrivateNewDev",
+                    subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS,
+                    cidr_mask=20
+                ),
+            ]
+        else:
+            raise ValueError(f"Unsupported stage: {stage}")
 
 
         self.vpc = ec2.Vpc(
@@ -106,7 +122,7 @@ class VPCStack(Stack):
             direction=ec2.TrafficDirection.EGRESS
         )
 
-        if stage == "shared":
+        if stage in ["shared", "newdev"]:
             custom_nacl.add_entry("AllowHTTPOutbound",
                 cidr=ec2.AclCidr.any_ipv4(),
                 rule_number=121,
@@ -167,7 +183,7 @@ class VPCStack(Stack):
             direction=ec2.TrafficDirection.EGRESS
         )
 
-        if stage == "shared":
+        if stage in ["shared", "newdev"]:
             public_nacl.add_entry("AllowHTTPOutbound",
                 rule_number=104,
                 cidr=ec2.AclCidr.any_ipv4(),

@@ -10,5 +10,6 @@ app = cdk.App()
 
 VPCStack(app, "VPCProd", "prod")
 VPCStack(app, "VPCShared", "shared")
+VPCStack(app, "VPCNewDev", "newdev")
 
 app.synth()
